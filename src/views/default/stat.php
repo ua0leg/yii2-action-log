@@ -45,7 +45,7 @@ $totals = [
     <div class="row mb-4">
         <?php foreach ($totals as $card): ?>
             <div class="col-md-3 col-sm-6 mb-3">
-                <div class="card h-100">
+                <div class="card">
                     <div class="card-body">
                         <h6 class="card-title"><?= Html::encode($card['label']) ?></h6>
                         <?php if (!empty($card['sub'])): ?>
@@ -60,7 +60,7 @@ $totals = [
 
     <div class="row mb-4">
         <div class="col-lg-6 mb-3">
-            <div class="card h-100">
+            <div class="card">
                 <div class="card-header">Top 5 users</div>
                 <div class="card-body p-0">
                     <table class="table table-sm mb-0">
@@ -95,7 +95,7 @@ $totals = [
         </div>
 
         <div class="col-lg-6 mb-3">
-            <div class="card h-100">
+            <div class="card">
                 <div class="card-header">Top 5 tables</div>
                 <div class="card-body p-0">
                     <table class="table table-sm mb-0">
