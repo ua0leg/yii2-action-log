@@ -76,17 +76,26 @@ $this->params['breadcrumbs'][] = $this->title;
                 'value'  => function (ActionLog $model) {
                     $diff = ActionLog::diffRows($model->before, $model->after);
                     if ($diff !== []) {
-                        return $this->render('_diff', ['log' => $model, 'diff' => $diff]);
+                        $html = $this->render('_diff', [
+                            'log'        => $model,
+                            'diff'       => $diff,
+                            'showRevert' => false,
+                        ]);
+                    } else {
+                        $parts = [];
+                        if ($model->before) {
+                            $parts[] = '<pre class="mb-0">' . Html::encode(Json::encode(ActionLog::decodeSnapshot($model->before), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) . '</pre>';
+                        }
+                        if ($model->after) {
+                            $parts[] = '<pre class="mb-0">' . Html::encode(Json::encode(ActionLog::decodeSnapshot($model->after), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) . '</pre>';
+                        }
+                        $html = $parts !== [] ? implode('', $parts) : '';
                     }
-                    $parts = [];
-                    if ($model->before) {
-                        $parts[] = '<pre class="mb-0">' . Html::encode(Json::encode(ActionLog::decodeSnapshot($model->before), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) . '</pre>';
-                    }
-                    if ($model->after) {
-                        $parts[] = '<pre class="mb-0">' . Html::encode(Json::encode(ActionLog::decodeSnapshot($model->after), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) . '</pre>';
+                    if ($html === '') {
+                        return '';
                     }
 
-                    return $parts !== [] ? implode('', $parts) : '';
+                    return '<div style="max-height:300px;overflow:auto">' . $html . '</div>';
                 },
             ],
             ['class' => ActionColumn::class, 'template' => '{view} {delete}'],

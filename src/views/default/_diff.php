@@ -8,13 +8,19 @@ use yii\web\View;
 /* @var $this yii\web\View */
 /* @var $log Ua0leg\Yii2ActionLog\models\ActionLog */
 /* @var $diff list<array{attribute: string, old: mixed, new: mixed}> */
+/* @var $showRevert bool */
 
-$canRevert = $log->action === ActionLog::ACTION_UPDATE && $log->actionModel instanceof \yii\db\ActiveRecord;
-$revertUrl = Url::to(['revert']);
-$csrfParam = Yii::$app->request->csrfParam;
-$csrfToken = Yii::$app->request->csrfToken;
+$showRevert = $showRevert ?? true;
+$canRevert = $showRevert
+    && $log->action === ActionLog::ACTION_UPDATE
+    && $log->actionModel instanceof \yii\db\ActiveRecord;
 
-$js = <<<JS
+if ($canRevert) {
+    $revertUrl = Url::to(['revert']);
+    $csrfParam = Yii::$app->request->csrfParam;
+    $csrfToken = Yii::$app->request->csrfToken;
+
+    $js = <<<JS
 (function () {
     var container = document.querySelector('.action-log-diff[data-log-id="{$log->id}"]');
     if (!container) {
@@ -66,9 +72,10 @@ $js = <<<JS
     });
 })();
 JS;
-$this->registerJs($js, View::POS_READY);
+    $this->registerJs($js, View::POS_READY);
+}
 ?>
-<div class="action-log-diff" data-log-id="<?= (int) $log->id ?>" data-revert-url="<?= Html::encode($revertUrl) ?>">
+<div class="action-log-diff"<?php if ($canRevert): ?> data-log-id="<?= (int) $log->id ?>" data-revert-url="<?= Html::encode($revertUrl) ?>"<?php endif; ?>>
     <?php if ($canRevert): ?>
         <div class="mb-2">
             <?= Html::button('Undo all', [
