@@ -4,6 +4,7 @@ use Ua0leg\Yii2ActionLog\models\ActionLog;
 use yii\grid\ActionColumn;
 use yii\grid\GridView;
 use yii\helpers\Html;
+use yii\helpers\Json;
 
 /* @var $this yii\web\View */
 /* @var $searchModel Ua0leg\Yii2ActionLog\models\ActionLogSearch */
@@ -40,8 +41,18 @@ $this->params['breadcrumbs'][] = $this->title;
             ],
             [
                 'attribute' => 'id_user',
+                'format'    => 'raw',
                 'value'     => static function (ActionLog $model) {
-                    return $model->getUserLabel();
+                    if (!$model->id_user) {
+                        return '';
+                    }
+                    $label = $model->getUserLabel();
+                    $idSuffix = '#' . (int) $model->id_user;
+                    if ($label === '' || $label === $idSuffix) {
+                        return Html::encode($idSuffix);
+                    }
+
+                    return Html::encode($label) . ' <span class="text-muted">' . $idSuffix . '</span>';
                 },
             ],
             [
@@ -59,6 +70,25 @@ $this->params['breadcrumbs'][] = $this->title;
                 },
             ],
             'created_at:datetime',
+            [
+                'label'  => 'Before / After',
+                'format' => 'raw',
+                'value'  => function (ActionLog $model) {
+                    $diff = ActionLog::diffRows($model->before, $model->after);
+                    if ($diff !== []) {
+                        return $this->render('_diff', ['log' => $model, 'diff' => $diff]);
+                    }
+                    $parts = [];
+                    if ($model->before) {
+                        $parts[] = '<pre class="mb-0">' . Html::encode(Json::encode(ActionLog::decodeSnapshot($model->before), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) . '</pre>';
+                    }
+                    if ($model->after) {
+                        $parts[] = '<pre class="mb-0">' . Html::encode(Json::encode(ActionLog::decodeSnapshot($model->after), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) . '</pre>';
+                    }
+
+                    return $parts !== [] ? implode('', $parts) : '';
+                },
+            ],
             ['class' => ActionColumn::class, 'template' => '{view} {delete}'],
         ],
     ]) ?>
