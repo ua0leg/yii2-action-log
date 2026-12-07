@@ -59,7 +59,7 @@ class ActionLog extends ActiveRecord
                 'attributes' => [
                     BaseActiveRecord::EVENT_BEFORE_INSERT => ['created_at'],
                 ],
-                'value'      => static function () {
+                'value' => static function () {
                     return gmdate('Y-m-d H:i:s');
                 },
             ],
@@ -423,7 +423,7 @@ class ActionLog extends ActiveRecord
     public static function formatLogValue($value): string
     {
         if ($value === null) {
-            return '—';
+            return '';
         }
         if ($value === '') {
             return '(empty)';
